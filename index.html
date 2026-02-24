@@ -246,35 +246,39 @@ Next
 <div>
 <h4 class="text-3xl font-black text-white mb-2">Start Your Upgrade</h4>
 <p class="text-slate-400 mb-10">Fill out the form below and a lighting specialist will reach out within 24 hours.</p>
-<form class="space-y-6">
+<form id="quote-form" action="https://formspree.io/f/xpqjdapk" method="POST" class="space-y-6">
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div>
-<label class="block text-sm font-semibold text-slate-400 mb-2">Full Name</label>
-<input class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="John Doe" type="text"/>
+<label class="block text-sm font-semibold text-slate-400 mb-2" for="quote-name">Full Name</label>
+<input id="quote-name" name="fullName" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="John Doe" type="text" required/>
 </div>
 <div>
-<label class="block text-sm font-semibold text-slate-400 mb-2">Email/Phone</label>
-<input class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="contact@company.com" type="text"/>
+<label class="block text-sm font-semibold text-slate-400 mb-2" for="quote-email">Email</label>
+<input id="quote-email" name="email" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="contact@company.com" type="email" required/>
 </div>
 </div>
 <div>
-<label class="block text-sm font-semibold text-slate-400 mb-2">Business Name</label>
-<input class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="Logistics Pros LLC" type="text"/>
+<label class="block text-sm font-semibold text-slate-400 mb-2" for="quote-business">Business Name</label>
+<input id="quote-business" name="business" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none" placeholder="Logistics Pros LLC" type="text" required/>
 </div>
         <div>
-            <label class="block text-sm font-semibold text-slate-400 mb-2">Lighting Services Needed</label>
-            <select class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none appearance-none">
-                <option class="bg-background-dark">Select a service...</option>
-                <option class="bg-background-dark">Warehouse Retrofit</option>
-                <option class="bg-background-dark">Auto-Shop / Showroom</option>
-                <option class="bg-background-dark">Office Lighting</option>
-                <option class="bg-background-dark">Maintenance Plan</option>
+            <label class="block text-sm font-semibold text-slate-400 mb-2" for="quote-service">Lighting Services Needed</label>
+            <select id="quote-service" name="service" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none appearance-none" required>
+                <option class="bg-background-dark text-slate-700" value="" disabled selected>Select a service...</option>
+                <option class="bg-background-dark" value="Warehouse Retrofit">Warehouse Retrofit</option>
+                <option class="bg-background-dark" value="Auto-Shop / Showroom">Auto-Shop / Showroom</option>
+                <option class="bg-background-dark" value="Office Lighting">Office Lighting</option>
+                <option class="bg-background-dark" value="Maintenance Plan">Maintenance Plan</option>
             </select>
         </div>
         <div>
-            <label class="block text-sm font-semibold text-slate-400 mb-2">Project Description</label>
-            <textarea class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none min-h-32" placeholder="Tell us about your facility, timelines, and the lighting results you're looking for..."></textarea>
+            <label class="block text-sm font-semibold text-slate-400 mb-2" for="quote-description">Project Description</label>
+            <textarea id="quote-description" name="projectDescription" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none min-h-32" placeholder="Tell us about your facility, timelines, and the lighting results you're looking for..." required></textarea>
         </div>
+        <input type="hidden" name="_subject" value="New FK Lighting quote request"/>
+        <input type="hidden" name="_replyto" id="quote-replyto" value=""/>
+        <input type="text" name="_honeypot" tabindex="-1" autocomplete="off" class="sr-only opacity-0 pointer-events-none absolute" aria-hidden="true"/>
+        <div id="form-status" class="text-sm font-semibold text-center text-slate-300 min-h-5" aria-live="polite"></div>
         <button class="w-full bg-primary hover:bg-primary/90 text-white font-bold h-14 rounded-lg shadow-lg shadow-primary/20 transition-all">
                         Request My Free Quote
                     </button>
@@ -320,6 +324,63 @@ Next
 </div>
 </div>
 </footer>
+<script>
+(() => {
+    const form = document.getElementById("quote-form");
+    if (!form || typeof window.fetch !== "function") return;
+
+    const statusEl = document.getElementById("form-status");
+    const emailField = document.getElementById("quote-email");
+    const replyToField = document.getElementById("quote-replyto");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    const setStatus = (message, variant = "info") => {
+        if (!statusEl) return;
+        const variants = ["text-slate-300", "text-emerald-400", "text-rose-400", "text-amber-300"];
+        statusEl.classList.remove(...variants);
+        const color = variant === "success" ? "text-emerald-400" : variant === "error" ? "text-rose-400" : variant === "pending" ? "text-amber-300" : "text-slate-300";
+        statusEl.classList.add(color);
+        statusEl.textContent = message;
+    };
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        setStatus("Sending your request...", "pending");
+        submitButton?.setAttribute("disabled", "disabled");
+
+        const formData = new FormData(form);
+        if (replyToField && emailField) {
+            formData.set("_replyto", emailField.value);
+        }
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                headers: { "Accept": "application/json" },
+                body: formData
+            });
+
+            if (response.ok) {
+                form.reset();
+                setStatus("Thanks! We'll reach out within 24 hours.", "success");
+            } else {
+                const data = await response.json().catch(() => null);
+                const errorMessage = data?.errors?.[0]?.message ?? "Something went wrong. Please retry or reach out directly.";
+                setStatus(errorMessage, "error");
+            }
+        } catch (error) {
+            setStatus("Network error. Please check your connection or call us at (417) 379-6157.", "error");
+        } finally {
+            submitButton?.removeAttribute("disabled");
+        }
+    });
+})();
+</script>
 <script>
 (() => {
     const slides = [
